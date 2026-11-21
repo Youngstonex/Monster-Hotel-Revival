@@ -1,7 +1,5 @@
 FROM node:24-alpine AS build
 
-RUN apk update && apk upgrade
-
 WORKDIR /app
 
 COPY package.json yarn.lock .yarnrc.yml ./
@@ -17,6 +15,11 @@ RUN yarn phaser:build
 
 # The nginx master runs unprivileged too, hence port 8080.
 FROM nginxinc/nginx-unprivileged:stable-alpine
+
+# The base image often lags behind Alpine's security fixes.
+USER root
+RUN apk upgrade --no-cache
+USER 101
 
 COPY --from=build /app/phaser/dist /usr/share/nginx/html
 
